@@ -1,0 +1,29 @@
+# Vite 构建产物
+dist/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Vite 缓存
+*.local
+vite.config.ts.timestamp-*
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+
+# Misc
+repomix-vue-admin.xml
+repomix.config.json

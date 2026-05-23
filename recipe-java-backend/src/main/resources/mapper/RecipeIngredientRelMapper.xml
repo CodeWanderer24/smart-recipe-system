@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    食谱-食材关联表 XML 映射文件
+    含：
+    1. selectByRecipeIds  - 批量IN查询（周购物清单）
+    2. selectWithIngredientByRecipeId - 三表联查（食谱详情查询核心）
+-->
+<mapper namespace="com.chenxu.recipejavabackend.mapper.RecipeIngredientRelMapper">
+
+    <!-- =========================================================
+         resultMap：将三表联查结果精确映射到 RecipeIngredientDetailVO
+         必须使用别名（rel_id / ib_id）区分两张表重名的 id 字段
+    ========================================================== -->
+    <resultMap id="ingredientDetailVOMap"
+               type="com.chenxu.recipejavabackend.vo.RecipeIngredientDetailVO">
+        <!-- recipe_ingredient_rel 字段 -->
+        <result property="relId"               column="rel_id"/>
+        <result property="ingredientId"        column="ingredient_id"/>
+        <result property="amountG"             column="amount_g"/>
+        <result property="processMethod"       column="process_method"/>
+        <result property="isSubstitutable"     column="is_substitutable"/>
+        <!-- ingredient_base 字段 -->
+        <result property="ingredientName"      column="ib_name"/>
+        <result property="ingredientCategory"  column="ib_category"/>
+        <result property="energyKcal"          column="energy_kcal"/>
+        <result property="proteinG"            column="protein_g"/>
+        <result property="fatG"                column="fat_g"/>
+        <result property="carbsG"              column="carbs_g"/>
+        <result property="sodiumMg"            column="sodium_mg"/>
+        <result property="purineMg"            column="purine_mg"/>
+        <result property="giValue"             column="gi_value"/>
+        <!--
+            allergenTags / religiousTags 是 ingredient_base 中的 JSON 字段。
+            MyBatis 原生 resultMap 无法直接反序列化 JSON 数组，
+            因此此处不映射，由 Service 层调用 ingredientBaseMapper.selectById 补充，
+            或在 VO 中单独处理。实际上 ServiceImpl 会通过 calculateContributions()
+            后补充 allergenTags（来自 IngredientBase 实体）。
+        -->
+    </resultMap>
+
+    <!--
+        selectByRecipeIds - 根据多个食谱ID批量查询食材关联（避免 N+1）
+    -->
+    <select id="selectByRecipeIds"
+            resultType="com.chenxu.recipejavabackend.entity.RecipeIngredientRel">
+        SELECT *
+        FROM recipe_ingredient_rel
+        WHERE recipe_id IN
+        <foreach collection="recipeIds" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!--
+        selectWithIngredientByRecipeId - 三表联查核心 SQL
+        ============================================================
+        功能：根据食谱ID，一次性查出所有食材的用量信息和完整营养数据。
+        连接策略：recipe_ingredient_rel LEFT JOIN ingredient_base
+          - 使用 LEFT JOIN 而不是 INNER JOIN，确保即使食材被误删也不会丢失关联记录。
+        字段别名规则：
+          - rel.id 别名为 rel_id（避免和 ingredient_base.id 冲突）
+          - ingredient_base 字段统一加 ib_ 前缀（ib_name, ib_category）
+        ============================================================
+    -->
+    <select id="selectWithIngredientByRecipeId"
+            resultMap="ingredientDetailVOMap">
+        SELECT
+            rel.id              AS rel_id,
+            rel.ingredient_id,
+            rel.amount_g,
+            rel.process_method,
+            rel.is_substitutable,
+            ib.name             AS ib_name,
+            ib.category         AS ib_category,
+            ib.energy_kcal,
+            ib.protein_g,
+            ib.fat_g,
+            ib.carbs_g,
+            ib.sodium_mg,
+            ib.purine_mg,
+            ib.gi_value
+        FROM recipe_ingredient_rel rel
+        LEFT JOIN ingredient_base ib ON rel.ingredient_id = ib.id
+        WHERE rel.recipe_id = #{recipeId}
+        ORDER BY rel.id ASC
+    </select>
+
+</mapper>

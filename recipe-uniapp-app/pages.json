@@ -1,0 +1,138 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^u-(.*)": "uview-plus/components/u-$1/u-$1.vue",
+			"^up-(.*)": "uview-plus/components/u-$1/u-$1.vue"
+		}
+	},
+	"pages": [
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "智慧食谱",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/family/index",
+			"style": {
+				"navigationBarTitleText": "家庭档案",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/list/index",
+			"style": {
+				"navigationBarTitleText": "购物清单",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/mine/index",
+			"style": {
+				"navigationBarTitleText": "个人中心",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/login/index",
+			"style": {
+				"navigationBarTitleText": "登录",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/recipe/detail",
+			"style": {
+				"navigationBarTitleText": "食谱详情",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/recipe/cooking",
+			"style": {
+				"navigationBarTitleText": "烹饪模式",
+				"navigationStyle": "custom",
+				"navigationBarBackgroundColor": "#1a1a2e"
+			}
+		},
+		{
+			"path": "pages/family/member-edit",
+			"style": {
+				"navigationBarTitleText": "成员档案",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/family/member-detail",
+			"style": {
+				"navigationBarTitleText": "成员详情",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/chat/index",
+			"style": {
+				"navigationBarTitleText": "AI 智能管家",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+			"path": "pages/recommend/result",
+			"style": {
+				"navigationBarTitleText": "AI 智能配餐",
+				"navigationStyle": "custom"
+			}
+		},
+		{
+		    "path": "pages/record/index",
+		    "style": {
+		        "navigationBarTitleText": "饮食记录",
+		        "navigationStyle": "custom"
+		    }
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "white",
+		"navigationBarTitleText": "智慧食谱",
+		"navigationBarBackgroundColor": "#FF6B35",
+		"backgroundColor": "#f8f8f8",
+		"app-plus": {
+			"background": "#f8f8f8"
+		}
+	},
+	"tabBar": {
+		"color": "#999999",
+		"selectedColor": "#FF6B35",
+		"backgroundColor": "#FFFFFF",
+		"borderStyle": "black",
+		"list": [
+			{
+				"pagePath": "pages/index/index",
+				"text": "首页",
+				"iconPath": "static/tabbar/home.png",
+				"selectedIconPath": "static/tabbar/home_active.png"
+			},
+			{
+				"pagePath": "pages/family/index",
+				"text": "家庭",
+				"iconPath": "static/tabbar/family.png",
+				"selectedIconPath": "static/tabbar/family_active.png"
+			},
+			{
+				"pagePath": "pages/list/index",
+				"text": "清单",
+				"iconPath": "static/tabbar/list.png",
+				"selectedIconPath": "static/tabbar/list_active.png"
+			},
+			{
+				"pagePath": "pages/mine/index",
+				"text": "我的",
+				"iconPath": "static/tabbar/mine.png",
+				"selectedIconPath": "static/tabbar/mine_active.png"
+			}
+		]
+	},
+	"uniIdRouter": {}
+}

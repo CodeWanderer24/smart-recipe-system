@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    结构化食谱主表 XML 映射文件
+    用于编写 RecipeMapper 接口中的复杂动态 SQL 查询
+-->
+<mapper namespace="com.chenxu.recipejavabackend.mapper.RecipeMapper">
+
+    <!-- 基础 ResultMap，包含所有字段和 JacksonTypeHandler 处理 -->
+    <resultMap id="BaseResultMap" type="com.chenxu.recipejavabackend.entity.Recipe">
+        <id column="id" property="id" />
+        <result column="recipe_name" property="recipeName" />
+        <result column="cover_url" property="coverUrl" />
+        <result column="cuisine_type" property="cuisineType" />
+        <result column="spiciness_level" property="spicinessLevel" />
+        <result column="sweetness_level" property="sweetnessLevel" />
+        <result column="saltiness_level" property="saltinessLevel" />
+        <result column="req_appliance" property="reqAppliance" />
+        <result column="prep_time_min" property="prepTimeMin" />
+        <result column="suit_special_stage" property="suitSpecialStage" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
+        <result column="difficulty_level" property="difficulty" />
+        <result column="cooking_steps" property="cookingSteps" typeHandler="com.baomidou.mybatisplus.extension.handlers.JacksonTypeHandler" />
+        <result column="total_kcal" property="totalKcal" />
+        <result column="is_high_sodium" property="isHighSodium" />
+        <result column="is_high_gi" property="isHighGi" />
+        <result column="status" property="status" />
+        <result column="view_count" property="viewCount" />
+        <result column="collect_count" property="collectCount" />
+        <result column="rating_score" property="ratingScore" />
+    </resultMap>
+
+    <!--
+        selectPageByCondition - 多条件分页查询食谱（旧版，保留兼容）
+        支持：菜名关键字模糊搜索 + 菜系类型精确筛选
+    -->
+    <select id="selectPageByCondition"
+            resultMap="BaseResultMap">
+        SELECT *
+        FROM recipe
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND recipe_name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="cuisineType != null and cuisineType != ''">
+                AND cuisine_type = #{cuisineType}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!--
+        selectPageByQuery - 多维度富查询分页（食谱管理增强版）
+        支持以下查询维度（所有条件均可选，不传/null 则忽略该条件）：
+
+        1. keyword           : 菜名 LIKE 模糊搜索
+        2. cuisineType       : 菜系精确匹配（SICHUAN / CANTONESE / ZHEJIANG / NORTHERN / WESTERN）
+        3. difficulty        : 烹饪难度精确匹配（1=简单，2=中等，3=困难）
+        4. maxSpicinessLevel : 最大辣度上限（0~3，spiciness_level <= 该值）
+                               例：传1则只查不辣+微辣，适合不能吃辣的用户
+        5. maxPrepTime       : 最长烹饪时间上限（分钟，prep_time_min <= 该值）
+                               例：传30则查30分钟内可完成的"快手菜"
+        6. minKcal           : 热量下限（total_kcal >= minKcal，增肌/高热量需求）
+        7. maxKcal           : 热量上限（total_kcal <= maxKcal，减脂场景）
+        8. isHighSodium      : 高钠标记精确匹配（0=低钠，1=高钠）
+                               高血压患者传0，糖尿病无关传null不过滤
+        9. isHighGi          : 高GI标记精确匹配（0=低GI，1=高GI）
+                               糖尿病患者传0，其他传null不过滤
+        10. reqAppliance     : 所需厨具精确匹配
+                               传"NONE"则查 req_appliance IS NULL（普通炉灶即可）
+                               传具体值（如"OVEN"）则精确匹配
+                               不传则不过滤
+        通过 query 前缀访问 RecipeQueryDTO 的各字段
+    -->
+    <select id="selectPageByQuery"
+            resultMap="BaseResultMap">
+        SELECT *
+        FROM recipe
+        <where>
+            <!-- 菜名模糊搜索 -->
+            <if test="query.keyword != null and query.keyword != ''">
+                AND recipe_name LIKE CONCAT('%', #{query.keyword}, '%')
+            </if>
+            <!-- 菜系精确匹配 -->
+            <if test="query.cuisineType != null and query.cuisineType != ''">
+                AND cuisine_type = #{query.cuisineType}
+            </if>
+            <!-- 烹饪难度精确匹配（1=简单，2=中等，3=困难） -->
+            <if test="query.difficulty != null">
+                AND difficulty_level = #{query.difficulty}
+            </if>
+            <!-- 最大辣度上限（spiciness_level <= maxSpicinessLevel，如传1则查0和1级辣度） -->
+            <if test="query.maxSpicinessLevel != null">
+                AND spiciness_level &lt;= #{query.maxSpicinessLevel}
+            </if>
+            <!-- 最长烹饪时间上限（prep_time_min <= maxPrepTime，筛选快手菜） -->
+            <if test="query.maxPrepTime != null">
+                AND prep_time_min &lt;= #{query.maxPrepTime}
+            </if>
+            <!-- 热量下限（total_kcal >= minKcal，增肌/高热量需求） -->
+            <if test="query.minKcal != null">
+                AND total_kcal >= #{query.minKcal}
+            </if>
+            <!-- 热量上限（total_kcal <= maxKcal，减脂场景） -->
+            <if test="query.maxKcal != null">
+                AND total_kcal &lt;= #{query.maxKcal}
+            </if>
+            <!-- 高钠标记精确匹配（0=低钠，1=高钠），高血压患者传0过滤 -->
+            <if test="query.isHighSodium != null">
+                AND is_high_sodium = #{query.isHighSodium}
+            </if>
+            <!-- 高GI标记精确匹配（0=低GI，1=高GI），糖尿病患者传0过滤 -->
+            <if test="query.isHighGi != null">
+                AND is_high_gi = #{query.isHighGi}
+            </if>
+            <!--
+                所需厨具筛选：
+                - 传 "NONE" → req_appliance IS NULL（普通炉灶即可，无特殊设备需求）
+                - 传具体值（如 "OVEN"）→ req_appliance = 'OVEN'
+                - 不传 → 不追加该条件，查全部
+            -->
+            <if test="query.reqAppliance != null and query.reqAppliance != ''">
+                <choose>
+                    <when test="query.reqAppliance == 'NONE'">
+                        AND req_appliance IS NULL
+                    </when>
+                    <otherwise>
+                        AND req_appliance = #{query.reqAppliance}
+                    </otherwise>
+                </choose>
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+</mapper>

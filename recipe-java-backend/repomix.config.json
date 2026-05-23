@@ -1,0 +1,33 @@
+{
+  "output": {
+    "filePath": "repomix-core-code.xml",
+    "style": "xml",
+    "removeComments": false,
+    "showLineNumbers": true,
+    "topFilesLength": 10
+  },
+  "include": [
+    "pom.xml",
+    "src/main/java/**/*.java",
+    "src/main/resources/**/*.yml",
+    "src/main/resources/**/*.yaml",
+    "src/main/resources/**/*.properties",
+    "src/main/resources/**/*.xml"
+  ],
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "target/**",
+      ".mvn/**",
+      "mvnw*",
+      "src/test/**",
+      "*.sql",
+      "*.md",
+      "CsvToSql.java",
+      "RecipeSqlGenerator.java",
+      "repomix-output.xml",
+      "repomix-core-code.xml"
+    ]
+  }
+}

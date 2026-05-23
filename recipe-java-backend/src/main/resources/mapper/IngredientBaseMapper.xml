@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    食材营养原子库 XML 映射文件
+    用于编写 IngredientBaseMapper 接口中的复杂动态 SQL 查询
+-->
+<mapper namespace="com.chenxu.recipejavabackend.mapper.IngredientBaseMapper">
+
+    <!--
+        selectPageByCondition - 多条件分页查询食材（旧版，保留兼容）
+        使用 <if> 标签实现动态 SQL：
+        - 如果 keyword 不为空，则加上 LIKE 条件
+        - 如果 category 不为空，则加上 = 条件
+        关键技巧：<where> 标签会自动处理多余的 AND/OR，比手拼字符串更安全
+    -->
+    <select id="selectPageByCondition"
+            resultType="com.chenxu.recipejavabackend.entity.IngredientBase">
+        SELECT *
+        FROM ingredient_base
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="category != null and category != ''">
+                AND category = #{category}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!--
+        selectPageByQuery - 多维度精确富查询分页（面向 B 端/硬核用户）
+        支持所有营养字段的大于/小于精确过滤。
+    -->
+    <select id="selectPageByQuery"
+            resultType="com.chenxu.recipejavabackend.entity.IngredientBase">
+        SELECT *
+        FROM ingredient_base
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND name LIKE CONCAT('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.category != null and query.category != ''">
+                AND category = #{query.category}
+            </if>
+            <if test="query.minKcal != null">
+                AND energy_kcal >= #{query.minKcal}
+            </if>
+            <if test="query.maxKcal != null">
+                AND energy_kcal &lt;= #{query.maxKcal}
+            </if>
+            <if test="query.minGiValue != null">
+                AND gi_value >= #{query.minGiValue}
+            </if>
+            <if test="query.maxGiValue != null">
+                AND gi_value &lt;= #{query.maxGiValue}
+            </if>
+            <if test="query.minProtein != null">
+                AND protein_g >= #{query.minProtein}
+            </if>
+            <if test="query.maxProtein != null">
+                AND protein_g &lt;= #{query.maxProtein}
+            </if>
+            <if test="query.minFat != null">
+                AND fat_g >= #{query.minFat}
+            </if>
+            <if test="query.maxFat != null">
+                AND fat_g &lt;= #{query.maxFat}
+            </if>
+            <if test="query.minCarbs != null">
+                AND carbs_g >= #{query.minCarbs}
+            </if>
+            <if test="query.maxCarbs != null">
+                AND carbs_g &lt;= #{query.maxCarbs}
+            </if>
+            <if test="query.minSodium != null">
+                AND sodium_mg >= #{query.minSodium}
+            </if>
+            <if test="query.maxSodium != null">
+                AND sodium_mg &lt;= #{query.maxSodium}
+            </if>
+            <if test="query.minPurine != null">
+                AND purine_mg >= #{query.minPurine}
+            </if>
+            <if test="query.maxPurine != null">
+                AND purine_mg &lt;= #{query.maxPurine}
+            </if>
+            <if test="query.allergenTag != null and query.allergenTag != ''">
+                AND JSON_CONTAINS(allergen_tags, JSON_QUOTE(#{query.allergenTag}))
+            </if>
+            <if test="query.religiousTag != null and query.religiousTag != ''">
+                AND JSON_CONTAINS(religious_tags, JSON_QUOTE(#{query.religiousTag}))
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <!--
+        selectPageByDictQuery - 面向 C 端的多维度字典查询（高/中/低范围转化）
+    -->
+    <select id="selectPageByDictQuery"
+            resultType="com.chenxu.recipejavabackend.entity.IngredientBase">
+        SELECT *
+        FROM ingredient_base
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                AND name LIKE CONCAT('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.category != null and query.category != ''">
+                AND category = #{query.category}
+            </if>
+            <if test="query.allergenTag != null and query.allergenTag != ''">
+                AND JSON_CONTAINS(allergen_tags, JSON_QUOTE(#{query.allergenTag}))
+            </if>
+            <if test="query.religiousTag != null and query.religiousTag != ''">
+                AND JSON_CONTAINS(religious_tags, JSON_QUOTE(#{query.religiousTag}))
+            </if>
+
+            <!-- 高级词典约束范围查询 -->
+            <if test="query.proteinLevel != null">
+                AND protein_g >= #{query.proteinLevel.min}
+                AND protein_g &lt;= #{query.proteinLevel.max}
+            </if>
+            <if test="query.fatLevel != null">
+                AND fat_g >= #{query.fatLevel.min}
+                AND fat_g &lt;= #{query.fatLevel.max}
+            </if>
+            <if test="query.sodiumLevel != null">
+                AND sodium_mg >= #{query.sodiumLevel.min}
+                AND sodium_mg &lt;= #{query.sodiumLevel.max}
+            </if>
+            <if test="query.giLevel != null">
+                AND gi_value >= #{query.giLevel.min}
+                AND gi_value &lt;= #{query.giLevel.max}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+</mapper>

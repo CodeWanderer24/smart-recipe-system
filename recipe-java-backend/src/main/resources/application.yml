@@ -1,0 +1,79 @@
+# 1. 服务器配置
+server:
+  port: 8080 # 服务端口号
+  servlet:
+    context-path: /api # 全局接口前缀，与前端 request.js 中的 BASE_URL 对齐
+
+# 2. Spring ????
+spring:
+  application:
+    name: recipe-java-backend
+
+  # ???????
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # ???smart_recipe_db ??????????serverTimezone ??????
+    url: jdbc:mysql://localhost:3306/smart_recipe_db?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456 # ????????????? MySQL ??????
+
+  # Redis ?? (? Sa-Token ?? Session)
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      # password: # ???? Redis ??????????????
+
+# 3. MyBatis-Plus 配置
+mybatis-plus:
+  # XML 映射文件扫描路径（必须配置，否则 XML 中的动态 SQL 无法被读取）
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 开发环境打印完整 SQL，上线前关闭
+    map-underscore-to-camel-case: true # 自动驼峰转换（数据库 user_id 对应 Java 的 userId）
+  global-config:
+    db-config:
+      id-type: assign_id # 全局主键策略：雪花算法
+      logic-delete-field: isDeleted # 全局逻辑删除字段名
+      logic-delete-value: 1 # 删除后的值
+      logic-not-delete-value: 0 # 未删除的值
+
+# 4. Knife4j 接口文档配置
+knife4j:
+  enable: true
+  openapi:
+    title: 智能食谱系统-API接口文档
+    description: "基于 Spring Boot 3 + MyBatis-Plus + AI 智能推荐"
+    group:
+      default:
+        group-name: 1.0版本
+        api-pkg-prefix: com.chenxu.recipejavabackend.controller # 扫描此包下所有 Controller
+
+# 5. MinIO 对象存储配置
+minio:
+  endpoint: http://10.27.249.149 # MinIO 服务地址
+  port: 9000 # MinIO API 端口（非控制台 9001）
+  access-key: admin # 账号
+  secret-key: admin123 # 密码
+  bucket-name: recipe-images # 存储桶名称（已在 MinIO 控制台创建）
+  # 文件通过 http://localhost:9000/recipe-images/{objectName} 访问
+
+# 6. Python AI 服务配置
+python:
+  ai:
+    service:
+#      url: http://localhost:8000 # Python AI 服务地址
+      url: http://127.0.0.1:8000 # Python AI 服务地址
+
+# 7. Feign 配置
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 30000
+  okhttp:
+    enabled: true
+  httpclient:
+    enabled: false

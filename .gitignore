@@ -1,0 +1,93 @@
+# =========================================================================
+# 1. 全局系统与通用临时文件 (OS & Generic Temp Files)
+# =========================================================================
+.DS_Store
+.DS_Store?
+Thumbs.db
+ehthumbs.db
+*.log
+*.tmp
+*.temp
+
+# =========================================================================
+# 2. 全局 IDE 与编辑器缓存 (IDEs & Editors)
+# =========================================================================
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# =========================================================================
+# 3. Java 后端模块 (recipe-java-backend)
+# =========================================================================
+# 忽略 Maven 编译输出
+recipe-java-backend/target/
+recipe-java-backend/*.class
+
+# 忽略 Maven 包装器
+recipe-java-backend/.mvn/
+recipe-java-backend/mvnw
+recipe-java-backend/mvnw.cmd
+
+# 忽略 Repomix 代码打包临时文件
+recipe-java-backend/repomix-core-code.xml
+
+# [可选] 如果不需要提交本地的数据库初始化 SQL 或本地开发工具类，可以取消下方注释
+# recipe-java-backend/smart_recipe_db.sql
+# recipe-java-backend/CsvToSql.java
+# recipe-java-backend/RecipeSqlGenerator.java
+
+# =========================================================================
+# 4. Python AI 算法模块 (recipe-python-ai)
+# =========================================================================
+# 忽略虚拟环境与编译缓存
+recipe-python-ai/.venv/
+recipe-python-ai/venv/
+recipe-python-ai/__pycache__/
+recipe-python-ai/*.py[cod]
+recipe-python-ai/*.egg-info/
+recipe-python-ai/.pytest_cache/
+
+# 忽略向量数据库本地缓存
+recipe-python-ai/chroma_db/
+
+# 忽略图片爬取与同步时的临时图片存放目录
+recipe-python-ai/temp_images/
+
+# 忽略 Repomix 代码打包临时文件
+recipe-python-ai/repomix-output.xml
+
+# ⚠️ 严格忽略本地大模型或服务的敏感配置文件
+recipe-python-ai/.env
+
+# =========================================================================
+# 5. Uni-app 移动端小程序 (recipe-uniapp-app)
+# =========================================================================
+# 忽略依赖包
+recipe-uniapp-app/node_modules/
+
+# 忽略 HBuilderX 编译输出目录（核心，必须忽略）
+recipe-uniapp-app/unpackage/
+
+# 忽略 Repomix 代码打包临时文件
+recipe-uniapp-app/recipe-uniapp-context.xml
+
+# =========================================================================
+# 6. Vue Admin Web 管理端 (recipe-vue-admin)
+# =========================================================================
+# 忽略依赖与打包输出
+recipe-vue-admin/node_modules/
+recipe-vue-admin/dist/
+
+# 忽略 Vite 运行时生成的临时时间戳配置文件
+recipe-vue-admin/vite.config.ts.timestamp-*
+
+# 忽略本地环境变量文件（通常生产和开发配置会保留，本地专属配置会被忽略）
+recipe-vue-admin/.env.local
+recipe-vue-admin/.env.*.local
+
+# 忽略 Repomix 代码打包临时文件
+recipe-vue-admin/repomix-vue-admin.xml
